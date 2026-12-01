@@ -106,6 +106,8 @@ Criados pelo `seed_demo.sql` — senha de todos: `senha123` (selecione o tipo de
 | `professor@agenda.demo` | Professor |
 | `aluno@agenda.demo` | Aluno |
 
+> 🔒 **Modo demonstração:** as contas de demo podem navegar e cadastrar, mas não conseguem excluir registros nem alterar usuários/senhas — assim a demo pública não pode ser apagada.
+
 ## ☁️ Deploy (Vercel)
 
 O `vercel.json` publica o frontend (pasta `build/`) e a API (`backend/index.js`) no mesmo domínio. Configure `POSTGRES_URL`, `JWT_SECRET` e `BLOB_READ_WRITE_TOKEN` nas variáveis de ambiente do projeto na Vercel.
