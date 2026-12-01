@@ -10,6 +10,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { ProfessorTurmaMateria, Aula, Usuario } from '../types';
 // --- FIM DA CORREÇÃO ---
 import { toast } from 'sonner';
+import { dataLocalISO } from '../lib/datas';
 
 const API_URL = '/api';
 
@@ -35,7 +36,8 @@ export function GerenciamentoTurmas({ onBack, onNavigate }: GerenciamentoTurmasP
   const [turmasAgrupadas, setTurmasAgrupadas] = useState<any[]>([]);
 
   // Helper para pegar datas da semana
-  const getISODate = (date: Date): string => date.toISOString().split('T')[0];
+  // Data local no formato YYYY-MM-DD (toISOString usaria UTC e poderia trocar o dia)
+  const getISODate = (date: Date): string => dataLocalISO(date);
   const getSemanaAtual = () => {
     const hoje = new Date();
     const dataBase = new Date(hoje);

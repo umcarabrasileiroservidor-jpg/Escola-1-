@@ -18,7 +18,8 @@ router.post("/upload", async (req, res) => {
     const buffer = Buffer.from(data.split(',')[1] || data, "base64");
 
     const blob = await put(filename, buffer, {
-      access: "public",
+      access: "public",
+      addRandomSuffix: true, // evita conflito quando dois arquivos têm o mesmo nome
       contentType: contentType, // Adiciona o tipo de conteúdo (MUITO IMPORTANTE)
     });
 

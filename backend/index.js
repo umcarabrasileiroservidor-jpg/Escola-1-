@@ -58,7 +58,12 @@ app.use('/api/materiais', verifyToken, materiaisRoutes);
 app.use('/api/upload', verifyToken, uploadRoutes);
 app.use('/api/desempenho', verifyToken, desempenhoRoutes); // (NOVO)
 
-// Inicia o servidor
-app.listen(port, () => {
-  console.log(`🚀 Servidor backend rodando na porta ${port}`);
-});
+// Na Vercel a API roda como função serverless (usa o app exportado);
+// localmente, sobe um servidor normal.
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`🚀 Servidor backend rodando na porta ${port}`);
+  });
+}
+
+export default app;

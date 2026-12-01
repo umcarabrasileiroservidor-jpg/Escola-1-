@@ -64,37 +64,8 @@ router.post('/login', async (req, res) => {
 });
 
 
-/**
- * ROTA DE REGISTRO (POST /api/auth/register-test)
- */
-router.post('/register-test', async (req, res) => {
-  const { nome_completo, email, senha, tipo_usuario } = req.body;
-
-  if (!nome_completo || !email || !senha || !tipo_usuario) {
-    return res.status(400).json({ message: 'Todos os campos são obrigatórios.' });
-  }
-
-  try {
-    const salt = await bcrypt.genSalt(10);
-    const senhaHash = await bcrypt.hash(senha, salt);
-
-    const newUserQuery = `
-      INSERT INTO usuarios (nome_completo, email, senha, tipo_usuario)
-      VALUES ($1, $2, $3, $4)
-      RETURNING id_usuario, nome_completo, email, tipo_usuario, data_cadastro
-    `;
-
-    const result = await query(newUserQuery, [nome_completo, email, senhaHash, tipo_usuario]);
-    res.status(201).json({ message: 'Usuário de teste criado!', usuario: result.rows[0] });
-
-  } catch (error) {
-    if (error.code === '23505') {
-      return res.status(409).json({ message: 'Este email já está cadastrado.' });
-    }
-    console.error('Erro ao registrar:', error);
-    res.status(500).json({ message: 'Erro interno no servidor.' });
-  }
-});
+// Cadastro de usuários: feito pelo administrador em POST /api/users/create (rota protegida).
+// O primeiro administrador é criado pelo script database/seed_demo.sql.
 
 // Exportamos o router para o index.js usar
 export default router;

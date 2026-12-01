@@ -12,24 +12,42 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  // Agora salvamos o usuário e o token no estado
-  const [usuario, setUsuario] = useState<Usuario | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+const STORAGE_KEY = 'agenda_escolar_sessao';
 
-  // A função 'login' agora apenas recebe os dados e os salva no estado
-  // A lógica de API foi movida para o componente Login.tsx
+// Lê a sessão salva, descartando-a se o token (JWT) já expirou.
+function carregarSessao(): { usuario: Usuario; token: string } | null {
+  try {
+    const salvo = localStorage.getItem(STORAGE_KEY);
+    if (!salvo) return null;
+    const sessao = JSON.parse(salvo);
+    const payload = JSON.parse(atob(sessao.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (payload.exp && payload.exp * 1000 < Date.now()) {
+      localStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    return sessao;
+  } catch {
+    localStorage.removeItem(STORAGE_KEY);
+    return null;
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [sessaoInicial] = useState(carregarSessao);
+  const [usuario, setUsuario] = useState<Usuario | null>(sessaoInicial?.usuario ?? null);
+  const [token, setToken] = useState<string | null>(sessaoInicial?.token ?? null);
+
+  // Recebe os dados do Login.tsx, guarda no estado e mantém a sessão ao recarregar a página
   const login = (usuario: Usuario, token: string) => {
     setUsuario(usuario);
     setToken(token);
-    // No mundo real, salvaríamos o token no localStorage
-    // localStorage.setItem('authToken', token);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ usuario, token }));
   };
 
   const logout = () => {
     setUsuario(null);
     setToken(null);
-    // localStorage.removeItem('authToken');
+    localStorage.removeItem(STORAGE_KEY);
   };
 
   return (

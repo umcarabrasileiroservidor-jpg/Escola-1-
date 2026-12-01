@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { Aula } from '../types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'; // Importado
 import { Label } from './ui/label'; // Importado
+import { dataLocalISO } from '../lib/datas';
 
 // URL da API (local)
 const API_URL = '/api';
@@ -29,7 +30,7 @@ interface AgendaSemanalProps {
 
 // --- LÓGICA DE DATA ---
 const getISODate = (date: Date): string => {
-  return date.toISOString().split('T')[0];
+  return dataLocalISO(date);
 };
 const getSemanaAtual = (date: Date) => {
   const dataBase = new Date(date);

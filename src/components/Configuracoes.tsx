@@ -1,9 +1,8 @@
-import { ArrowLeft, User, Lock, Palette, Bell, Mail } from 'lucide-react';
+import { ArrowLeft, User, Lock, Loader2 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { Switch } from './ui/switch';
 import { useAuth } from '../contexts/AuthContext';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -13,10 +12,9 @@ interface ConfiguracoesProps {
 }
 
 export function Configuracoes({ onBack }: ConfiguracoesProps) {
-  const { usuario } = useAuth();
-  const [temaDark, setTemaDark] = useState(false);
-  const [notificacoes, setNotificacoes] = useState(true);
-  const [notificacoesEmail, setNotificacoesEmail] = useState(true);
+  const { usuario, token, login } = useAuth();
+  const [salvandoPerfil, setSalvandoPerfil] = useState(false);
+  const [salvandoSenha, setSalvandoSenha] = useState(false);
 
   const [nomeCompleto, setNomeCompleto] = useState(usuario?.nome_completo || '');
   const [email, setEmail] = useState(usuario?.email || '');
@@ -24,11 +22,30 @@ export function Configuracoes({ onBack }: ConfiguracoesProps) {
   const [novaSenha, setNovaSenha] = useState('');
   const [confirmarSenha, setConfirmarSenha] = useState('');
 
-  const handleSalvarPerfil = () => {
-    toast.success('Perfil atualizado com sucesso!');
+  const handleSalvarPerfil = async () => {
+    if (!nomeCompleto.trim() || !email.trim()) {
+      toast.error('Preencha nome e e-mail');
+      return;
+    }
+    setSalvandoPerfil(true);
+    try {
+      const res = await fetch('/api/users/me', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ nome_completo: nomeCompleto, email }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Erro ao salvar perfil');
+      if (usuario && token) login({ ...usuario, ...data }, token);
+      toast.success('Perfil atualizado com sucesso!');
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setSalvandoPerfil(false);
+    }
   };
 
-  const handleAlterarSenha = () => {
+  const handleAlterarSenha = async () => {
     if (!senhaAtual || !novaSenha || !confirmarSenha) {
       toast.error('Preencha todos os campos de senha');
       return;
@@ -37,10 +54,24 @@ export function Configuracoes({ onBack }: ConfiguracoesProps) {
       toast.error('As senhas não coincidem');
       return;
     }
-    toast.success('Senha alterada com sucesso!');
-    setSenhaAtual('');
-    setNovaSenha('');
-    setConfirmarSenha('');
+    setSalvandoSenha(true);
+    try {
+      const res = await fetch('/api/users/me/senha', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ senha_atual: senhaAtual, nova_senha: novaSenha }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Erro ao alterar senha');
+      toast.success('Senha alterada com sucesso!');
+      setSenhaAtual('');
+      setNovaSenha('');
+      setConfirmarSenha('');
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setSalvandoSenha(false);
+    }
   };
 
   return (
@@ -108,7 +139,8 @@ export function Configuracoes({ onBack }: ConfiguracoesProps) {
                 disabled
               />
             </div>
-            <Button onClick={handleSalvarPerfil}>
+            <Button onClick={handleSalvarPerfil} disabled={salvandoPerfil}>
+              {salvandoPerfil && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Salvar Alterações
             </Button>
           </CardContent>
@@ -157,89 +189,10 @@ export function Configuracoes({ onBack }: ConfiguracoesProps) {
                 onChange={(e) => setConfirmarSenha(e.target.value)}
               />
             </div>
-            <Button onClick={handleAlterarSenha}>
+            <Button onClick={handleAlterarSenha} disabled={salvandoSenha}>
+              {salvandoSenha && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Alterar Senha
             </Button>
-          </CardContent>
-        </Card>
-
-        {/* Preferências */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className="bg-green-500 p-2 rounded-lg">
-                <Palette className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <CardTitle>Preferências</CardTitle>
-                <CardDescription>
-                  Personalize sua experiência
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 rounded-lg bg-muted">
-              <div className="space-y-0.5">
-                <Label>Tema Escuro</Label>
-                <p className="text-sm text-muted-foreground">
-                  Ativar modo escuro no aplicativo
-                </p>
-              </div>
-              <Switch
-                checked={temaDark}
-                onCheckedChange={(checked: boolean) => {
-                  setTemaDark(checked);
-                  toast.info(checked ? 'Tema escuro ativado' : 'Tema claro ativado');
-                }}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Notificações */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className="bg-orange-500 p-2 rounded-lg">
-                <Bell className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <CardTitle>Notificações</CardTitle>
-                <CardDescription>
-                  Configure como você quer receber notificações
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 rounded-lg bg-muted">
-              <div className="space-y-0.5">
-                <Label>Notificações Push</Label>
-                <p className="text-sm text-muted-foreground">
-                  Receber notificações sobre atividades e aulas
-                </p>
-              </div>
-              <Switch
-                checked={notificacoes}
-                onCheckedChange={setNotificacoes}
-              />
-            </div>
-            <div className="flex items-center justify-between p-4 rounded-lg bg-muted">
-              <div className="space-y-0.5 flex items-center gap-2">
-                <Mail className="w-4 h-4" />
-                <div>
-                  <Label>Notificações por Email</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Receber resumos semanais por email
-                  </p>
-                </div>
-              </div>
-              <Switch
-                checked={notificacoesEmail}
-                onCheckedChange={setNotificacoesEmail}
-              />
-            </div>
           </CardContent>
         </Card>
 
@@ -247,7 +200,7 @@ export function Configuracoes({ onBack }: ConfiguracoesProps) {
         <Card>
           <CardContent className="py-6 text-center text-sm text-muted-foreground">
             <p>Agenda Escolar Interativa v1.0</p>
-            <p className="mt-1">© 2025 - Todos os direitos reservados</p>
+            <p className="mt-1">Projeto acadêmico — Análise e Desenvolvimento de Sistemas</p>
           </CardContent>
         </Card>
       </main>

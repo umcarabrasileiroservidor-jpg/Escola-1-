@@ -1,7 +1,7 @@
 // src/components/PainelAdministrador.tsx
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, Users, BookOpen, School, UserPlus, Settings, BarChart3, Edit, Trash2, GraduationCap, UserCheck, Loader2, AlertCircle, Search, Plus } from 'lucide-react';
+import { ArrowLeft, Users, BookOpen, School, UserPlus, Settings, Edit, Trash2, GraduationCap, UserCheck, Loader2, AlertCircle, Search, Plus } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
@@ -266,12 +266,11 @@ export function PainelAdministrador({ onBack }: PainelAdministradorProps) {
           <Card>
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <CardHeader>
-                <TabsList className="grid w-full grid-cols-5">
+                <TabsList className="grid w-full grid-cols-4">
                   <TabsTrigger value="usuarios"><Users className="w-4 h-4 mr-2" />Usuários</TabsTrigger>
                   <TabsTrigger value="turmas-series"><GraduationCap className="w-4 h-4 mr-2" />Gestão Turmas</TabsTrigger>
                   <TabsTrigger value="professores-turmas"><UserCheck className="w-4 h-4 mr-2" />Prof-Turmas</TabsTrigger>
                   <TabsTrigger value="materias"><BookOpen className="w-4 h-4 mr-2" />Matérias</TabsTrigger>
-                  <TabsTrigger value="relatorios" disabled><BarChart3 className="w-4 h-4 mr-2" />Relatórios</TabsTrigger>
                 </TabsList>
               </CardHeader>
 
@@ -364,8 +363,6 @@ export function PainelAdministrador({ onBack }: PainelAdministradorProps) {
                     </div>
                   )}
                 </TabsContent>
-
-                <TabsContent value="relatorios"><div className="text-center py-12"><BarChart3 className="w-16 h-16 mx-auto text-muted-foreground mb-4" /><h3 className="mb-2">Relatórios em Desenvolvimento</h3><p className="text-muted-foreground">Em breve você poderá visualizar relatórios detalhados.</p></div></TabsContent>
               </CardContent>
             </Tabs>
           </Card>

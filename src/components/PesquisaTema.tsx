@@ -27,36 +27,32 @@ export function PesquisaTema({ onBack }: PesquisaTemaProps) {
     setBusca(termo);
     setBuscando(true);
 
-    // Gera links dinâmicos para sites externos
-    setTimeout(() => {
-      const termoEncoded = encodeURIComponent(termo);
-      
-      setResultados([
-        {
-          id: 1,
-          titulo: `Resumo sobre ${termo}`,
-          descricao: `Um guia rápido sobre ${termo} com explicações detalhadas e exemplos práticos para facilitar o aprendizado.`,
-          tipo: 'resumo',
-          conteudo: `${termo} é um conceito importante que permite compreender diversos aspectos relacionados ao tema. Neste material, você encontrará uma explicação clara e objetiva sobre os principais pontos e aplicações práticas.`,
-          link: `https://scholar.google.com/scholar?q=${termoEncoded}`
-        },
-        {
-          id: 2,
-          titulo: `Vídeos sobre ${termo}`,
-          descricao: 'Videoaulas didáticas com exemplos práticos e exercícios resolvidos',
-          tipo: 'video',
-          link: `https://www.youtube.com/results?search_query=${termoEncoded}`
-        },
-        {
-          id: 3,
-          titulo: `Material em PDF sobre ${termo}`,
-          descricao: 'Apostilas, artigos e materiais de estudo em formato PDF',
-          tipo: 'pdf',
-          link: `https://www.google.com/search?q=${termoEncoded}+filetype:pdf`
-        }
-      ]);
-      setBuscando(false);
-    }, 800);
+    // Gera atalhos de busca em fontes externas (Google Acadêmico, YouTube e PDFs)
+    const termoEncoded = encodeURIComponent(termo);
+    setResultados([
+      {
+        id: 1,
+        titulo: `Artigos acadêmicos sobre ${termo}`,
+        descricao: 'Abre a busca no Google Acadêmico com artigos e trabalhos sobre o tema.',
+        tipo: 'resumo',
+        link: `https://scholar.google.com/scholar?q=${termoEncoded}`
+      },
+      {
+        id: 2,
+        titulo: `Vídeos sobre ${termo}`,
+        descricao: 'Abre a busca no YouTube com videoaulas sobre o tema.',
+        tipo: 'video',
+        link: `https://www.youtube.com/results?search_query=${termoEncoded}`
+      },
+      {
+        id: 3,
+        titulo: `Materiais em PDF sobre ${termo}`,
+        descricao: 'Abre uma busca por apostilas e artigos em formato PDF.',
+        tipo: 'pdf',
+        link: `https://www.google.com/search?q=${termoEncoded}+filetype:pdf`
+      }
+    ]);
+    setBuscando(false);
   };
 
   return (
@@ -179,12 +175,6 @@ export function PesquisaTema({ onBack }: PesquisaTemaProps) {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {resultado.tipo === 'resumo' ? (
-                    <div className="bg-muted p-4 rounded-lg mb-4">
-                      <p className="text-sm">{resultado.conteudo}</p>
-                    </div>
-                  ) : null}
-                  
                   <Button 
                     variant="outline" 
                     className="w-full"

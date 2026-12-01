@@ -17,6 +17,9 @@ router.get('/', async (req, res) => {
     let aulasQuery = `
       SELECT 
         a.id_aula, 
+        a.id_turma,
+        a.id_materia,
+        a.id_professor,
         TO_CHAR(a.data, 'YYYY-MM-DD') AS data, 
         a.hora, 
         a.assunto, 

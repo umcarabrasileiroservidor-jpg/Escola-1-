@@ -2,7 +2,7 @@
 
 import express from 'express';
 import { query } from '../db.js';
-import { isProfessor } from '../authMiddleware.js'; 
+import { isProfessor, isAdmin } from '../authMiddleware.js';
 
 const router = express.Router();
 
@@ -73,7 +73,7 @@ router.get('/meus-vinculos', isProfessor, async (req, res) => {
  * ROTA: Criar novo vínculo (Admin)
  * POST /api/vinculos
  */
-router.post('/', async (req, res) => {
+router.post('/', isAdmin, async (req, res) => {
   const { id_professor, id_turma, id_materia } = req.body;
   if (!id_professor || !id_turma || !id_materia) {
     return res.status(400).json({ message: 'Professor, turma e matéria são obrigatórios.' });
@@ -113,7 +113,7 @@ router.post('/', async (req, res) => {
  * (NOVO) ROTA: Admin atualiza um vínculo
  * PUT /api/vinculos/:id_ptm
  */
-router.put('/:id_ptm', async (req, res) => {
+router.put('/:id_ptm', isAdmin, async (req, res) => {
   const { id_ptm } = req.params;
   const { id_professor, id_turma, id_materia } = req.body;
 
@@ -163,7 +163,7 @@ router.put('/:id_ptm', async (req, res) => {
  * ROTA: Excluir um vínculo (Admin)
  * DELETE /api/vinculos/:id_ptm
  */
-router.delete('/:id_ptm', async (req, res) => {
+router.delete('/:id_ptm', isAdmin, async (req, res) => {
   const { id_ptm } = req.params; 
   try {
     const deleteQuery = 'DELETE FROM professores_turmas_materias WHERE id_ptm = $1 RETURNING *;';

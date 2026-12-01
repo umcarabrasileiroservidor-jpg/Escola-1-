@@ -7,6 +7,7 @@ import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { useAuth } from '../contexts/AuthContext';
 import { toast } from 'sonner';
+import { dataLocalISO } from '../lib/datas';
 
 // URL da API (configurada para Vercel)
 const API_URL = '/api';
@@ -25,7 +26,7 @@ interface MenuItem {
 
 // Helper para pegar datas da semana
 const getISODate = (date: Date): string => {
-  return date.toISOString().split('T')[0];
+  return dataLocalISO(date);
 };
 const getSemanaAtual = () => {
   const hoje = new Date();

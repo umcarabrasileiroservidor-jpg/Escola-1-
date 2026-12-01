@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../contexts/AuthContext';
 import { Aula, Atividade, ProfessorTurmaMateria } from '../types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import { dataLocalISO } from '../lib/datas';
 
 // URL da API (local)
 const API_URL = '/api';
@@ -89,8 +90,8 @@ export function CriarAtividade({ onBack }: CriarAtividadeProps) {
       setForm({
         ...atividade,
         id_aula: atividade.id_aula || null,
-        data_entrega: new Date(atividade.data_entrega).toISOString().split('T')[0],
-        data_limite_acesso: atividade.data_limite_acesso ? new Date(atividade.data_limite_acesso).toISOString().split('T')[0] : '',
+        data_entrega: dataLocalISO(new Date(atividade.data_entrega)),
+        data_limite_acesso: atividade.data_limite_acesso ? dataLocalISO(new Date(atividade.data_limite_acesso)) : '',
         valor_pontos: atividade.valor_pontos.toString(),
         unidade: atividade.unidade || 1,
         id_turma_avulsa: atividade.id_turma || null,
@@ -283,7 +284,7 @@ export function CriarAtividade({ onBack }: CriarAtividadeProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="data-entrega">Data Limite de Entrega *</Label>
-              <div className="relative"><CalendarIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input id="data-entrega" type="date" value={form.data_entrega} onChange={(e) => setForm({ ...form, data_entrega: e.target.value })} className="pl-9" min={new Date().toISOString().split('T')[0]} disabled={isSubmitting} /></div>
+              <div className="relative"><CalendarIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input id="data-entrega" type="date" value={form.data_entrega} onChange={(e) => setForm({ ...form, data_entrega: e.target.value })} className="pl-9" min={dataLocalISO(new Date())} disabled={isSubmitting} /></div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="valor-pontos">Valor da Atividade (Opcional)</Label>
@@ -299,7 +300,7 @@ export function CriarAtividade({ onBack }: CriarAtividadeProps) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="data-limite-acesso">Data Limite de Acesso (Opcional)</Label>
-              <div className="relative"><Clock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input id="data-limite-acesso" type="date" value={form.data_limite_acesso} onChange={(e) => setForm({ ...form, data_limite_acesso: e.target.value })} className="pl-9" min={form.data_entrega || new Date().toISOString().split('T')[0]} disabled={isSubmitting} /></div>
+              <div className="relative"><Clock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input id="data-limite-acesso" type="date" value={form.data_limite_acesso} onChange={(e) => setForm({ ...form, data_limite_acesso: e.target.value })} className="pl-9" min={form.data_entrega || dataLocalISO(new Date())} disabled={isSubmitting} /></div>
             </div>
           </div>
           <div className="flex gap-3 pt-4">

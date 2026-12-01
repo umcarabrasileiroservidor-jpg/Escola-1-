@@ -16,7 +16,6 @@ import { PainelAdministrador } from './components/PainelAdministrador';
 import { CriarAula } from './components/CriarAula';
 import { CriarAtividade } from './components/CriarAtividade';
 import { AvaliarAtividades } from './components/AvaliarAtividades';
-import { BackendCode } from './components/BackendCode';
 import ConfigurarAvaliacoes from './components/ConfigurarAvaliacoes';
 import LancarNotas from './components/LancarNotas';
 import BoletimAluno from './components/BoletimAluno';
@@ -173,9 +172,6 @@ function AppContent() {
             <LancarNotas />
           </main>
         </div>
-      )}
-      {currentPage === 'backend-code' && (
-        <BackendCode onBack={handleBack} />
       )}
       <Toaster />
     </>

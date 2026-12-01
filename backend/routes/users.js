@@ -47,6 +47,62 @@ router.get('/', async (req, res) => {
 
 
 /**
+ * ROTA: Usuário logado atualiza o próprio perfil (nome e e-mail)
+ * PUT /api/users/me
+ */
+router.put('/me', async (req, res) => {
+  const { id_usuario } = req.user;
+  const { nome_completo, email } = req.body;
+  if (!nome_completo || !email) {
+    return res.status(400).json({ message: 'Nome e e-mail são obrigatórios.' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ message: 'Formato de e-mail inválido.' });
+  }
+  try {
+    const result = await query(
+      `UPDATE usuarios SET nome_completo = $1, email = $2 WHERE id_usuario = $3
+       RETURNING id_usuario, nome_completo, email, tipo_usuario, id_turma`,
+      [nome_completo.trim(), email.trim(), id_usuario]
+    );
+    if (result.rows.length === 0) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    res.json(result.rows[0]);
+  } catch (error) {
+    if (error.code === '23505') return res.status(409).json({ message: 'Este e-mail já está em uso.' });
+    console.error('Erro ao atualizar perfil:', error);
+    res.status(500).json({ message: 'Erro interno no servidor.' });
+  }
+});
+
+/**
+ * ROTA: Usuário logado troca a própria senha (exige a senha atual)
+ * PUT /api/users/me/senha
+ */
+router.put('/me/senha', async (req, res) => {
+  const { id_usuario } = req.user;
+  const { senha_atual, nova_senha } = req.body;
+  if (!senha_atual || !nova_senha) {
+    return res.status(400).json({ message: 'Informe a senha atual e a nova senha.' });
+  }
+  if (nova_senha.length < 6) {
+    return res.status(400).json({ message: 'A nova senha deve ter pelo menos 6 caracteres.' });
+  }
+  try {
+    const result = await query('SELECT senha FROM usuarios WHERE id_usuario = $1', [id_usuario]);
+    const usuario = result.rows[0];
+    if (!usuario) return res.status(404).json({ message: 'Usuário não encontrado.' });
+    const confere = await bcrypt.compare(senha_atual, usuario.senha);
+    if (!confere) return res.status(401).json({ message: 'Senha atual incorreta.' });
+    const hash = await bcrypt.hash(nova_senha, 10);
+    await query('UPDATE usuarios SET senha = $1 WHERE id_usuario = $2', [hash, id_usuario]);
+    res.json({ message: 'Senha alterada com sucesso.' });
+  } catch (error) {
+    console.error('Erro ao alterar senha:', error);
+    res.status(500).json({ message: 'Erro interno no servidor.' });
+  }
+});
+
+/**
  * ROTA: Criar Novo Usuário (APENAS ADMIN)
  * POST /api/users/create
  */
@@ -105,20 +161,22 @@ router.put('/alocar-turma', isAdmin, async (req, res) => {
  */
 router.put('/:id_usuario', isAdmin, async (req, res) => {
   const { id_usuario } = req.params;
-  const { nome_completo, email, tipo_usuario } = req.body;
+  const { nome_completo, email, tipo_usuario, senha } = req.body;
 
   if (!nome_completo || !email || !tipo_usuario) {
     return res.status(400).json({ message: 'Nome, email e tipo são obrigatórios.' });
   }
 
   try {
+    // Se uma nova senha foi informada, ela é redefinida (o admin usa isso para "esqueci a senha")
+    const novaSenha = typeof senha === 'string' && senha.trim() !== '' ? await bcrypt.hash(senha, 10) : null;
     const queryText = `
       UPDATE usuarios
-      SET nome_completo = $1, email = $2, tipo_usuario = $3
+      SET nome_completo = $1, email = $2, tipo_usuario = $3, senha = COALESCE($5, senha)
       WHERE id_usuario = $4
       RETURNING id_usuario, nome_completo, email, tipo_usuario, id_turma;
     `;
-    const result = await query(queryText, [nome_completo, email, tipo_usuario, id_usuario]);
+    const result = await query(queryText, [nome_completo, email, tipo_usuario, id_usuario, novaSenha]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ message: 'Usuário não encontrado.' });

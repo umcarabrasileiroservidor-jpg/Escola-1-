@@ -165,7 +165,7 @@ export function Login({ onLoginSuccess }: LoginProps) {
               <button
                 type="button"
                 className="text-sm text-blue-600 hover:underline"
-                onClick={() => toast.info('Funcionalidade em desenvolvimento')}
+                onClick={() => toast.info('Peça ao administrador da escola para redefinir sua senha.')}
               >
                 Esqueceu a senha?
               </button>
