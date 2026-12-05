@@ -1,6 +1,7 @@
 # 📚 Agenda Escolar Interativa
 
 Sistema web de gestão escolar com três perfis de acesso — **administrador, professor e aluno** — cobrindo turmas, matérias, agenda de aulas, materiais, atividades com entrega e correção, lançamento de notas com pesos configuráveis e boletim.
+🔗 **Demo online:** https://agenda-escolar-eight-rouge.vercel.app (logins de demonstração no fim desta página)
 
 ![Agenda semanal](docs/screenshots/agenda-semanal.jpg)
 
